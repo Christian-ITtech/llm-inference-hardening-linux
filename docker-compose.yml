@@ -1,0 +1,40 @@
+services:
+  inference:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    command: ["-m", "/models/model.gguf", "--host", "0.0.0.0", "--port", "8080"]
+    user: "65532:65532"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - inference_isolated
+    volumes:
+      - ./models:/models:ro
+    tmpfs:
+      - /tmp
+
+  proxy:
+    build:
+      context: ./proxy
+    environment:
+      INFERENCE_URL: http://inference:8080
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the environment}
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - frontend_net
+      - inference_isolated
+    depends_on:
+      - inference
+
+networks:
+  frontend_net:
+  inference_isolated:
+    internal: true
