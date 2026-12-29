@@ -10,3 +10,4 @@ __pycache__/
 # Model weights
 models/*.gguf
 models/*.safetensors
+.venv/
